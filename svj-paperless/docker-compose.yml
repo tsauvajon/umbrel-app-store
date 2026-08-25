@@ -36,7 +36,7 @@ services:
       - ${UMBREL_ROOT}/home/svj-paperless/consume:/usr/src/paperless/consume
       # Root-owned mode-0600 providers.json installed by
       # scripts/deploy-paperless-umbrel-oidc.sh; never stored in Git.
-      - ${APP_DATA_DIR}/data/oidc:/usr/src/paperless/data/oidc:ro
+      - ${APP_DATA_DIR}/data/oidc/providers.json:/run/secrets/paperless-oidc-providers.json:ro
     environment:
       PAPERLESS_REDIS: redis://svj-paperless_broker_1:6379
       PAPERLESS_DBHOST: svj-paperless_db_1
@@ -56,7 +56,7 @@ services:
       # Private native Authentik OIDC: the provider file is deployed out of
       # band by scripts/deploy-paperless-umbrel-oidc.sh and never stored here.
       PAPERLESS_APPS: "allauth.socialaccount.providers.openid_connect"
-      PAPERLESS_SOCIALACCOUNT_PROVIDERS_FILE: /usr/src/paperless/data/oidc/providers.json
+      PAPERLESS_SOCIALACCOUNT_PROVIDERS_FILE: /run/secrets/paperless-oidc-providers.json
       # Social login must never create new accounts; existing accounts link via
       # Profile -> Connect new social account.
       PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS: "false"
