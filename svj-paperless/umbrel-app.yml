@@ -2,17 +2,21 @@ manifestVersion: 1
 id: svj-paperless
 category: files
 name: Paperless-ngx (SVJ)
-version: "3.0.5-svj.2"
+version: "3.0.5-svj.3"
 tagline: Privately routed Paperless-ngx for the SVJ home trust domain
 description: >-
   A repository-owned Paperless-ngx deployment pinned to the version used by
   the existing Umbrel installation. It includes a private Home TLS receiver
-  for staged migration and later native OIDC publication through the dedicated
-  Edge host.
+  for staged migration and native OIDC single sign-on through Authentik over
+  the dedicated Edge host.
 releaseNotes: >-
-  Allow direct private access through Umbrel's Tailnet MagicDNS hostname. The
-  Home receiver continues to use an internal certificate, regular Paperless
-  login remains enabled, and no public DNS or OIDC client is configured.
+  Add the private native Authentik OIDC configuration: django-allauth is
+  enabled with an Authentik provider loaded from a root-owned read-only
+  providers.json that is deployed out of band and never stored in this
+  package, and the private Edge listener origin on port 28444 is trusted for
+  CSRF. Regular Paperless login remains enabled as the break-glass path, no
+  public DNS record or public Edge docs route is enabled, and all application
+  image digests are unchanged.
 developer: Paperless-ngx Community
 website: https://docs.paperless-ngx.com/
 dependencies: []

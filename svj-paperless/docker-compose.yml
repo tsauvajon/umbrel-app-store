@@ -34,6 +34,9 @@ services:
       - ${APP_DATA_DIR}/data/media:/usr/src/paperless/media
       - ${UMBREL_ROOT}/home/svj-paperless/export:/usr/src/paperless/export
       - ${UMBREL_ROOT}/home/svj-paperless/consume:/usr/src/paperless/consume
+      # Root-owned mode-0600 providers.json installed by
+      # scripts/deploy-paperless-umbrel-oidc.sh; never stored in Git.
+      - ${APP_DATA_DIR}/data/oidc:/usr/src/paperless/data/oidc:ro
     environment:
       PAPERLESS_REDIS: redis://svj-paperless_broker_1:6379
       PAPERLESS_DBHOST: svj-paperless_db_1
@@ -45,11 +48,18 @@ services:
       PAPERLESS_SECRET_KEY: $APP_SVJ_PAPERLESS_LEGACY_SECRET_KEY
       PAPERLESS_URL: https://docs.svj.email
       PAPERLESS_ALLOWED_HOSTS: docs.svj.email,umbrel.tail14e51b.ts.net,${DEVICE_DOMAIN_NAME},100.117.209.4,192.168.1.12
-      PAPERLESS_CSRF_TRUSTED_ORIGINS: https://docs.svj.email,http://umbrel.tail14e51b.ts.net:2350,http://${DEVICE_DOMAIN_NAME}:2350,http://100.117.209.4:2350,http://192.168.1.12:2350
+      PAPERLESS_CSRF_TRUSTED_ORIGINS: https://docs.svj.email,https://docs.svj.email:28444,http://umbrel.tail14e51b.ts.net:2350,http://${DEVICE_DOMAIN_NAME}:2350,http://100.117.209.4:2350,http://192.168.1.12:2350
       PAPERLESS_TRUSTED_PROXIES: 10.22.0.2
       PAPERLESS_ALLAUTH_TRUSTED_PROXY_COUNT: "1"
       PAPERLESS_PROXY_SSL_HEADER: '["HTTP_X_FORWARDED_PROTO","https"]'
       PAPERLESS_ACCOUNT_DEFAULT_HTTP_PROTOCOL: https
+      # Private native Authentik OIDC: the provider file is deployed out of
+      # band by scripts/deploy-paperless-umbrel-oidc.sh and never stored here.
+      PAPERLESS_APPS: "allauth.socialaccount.providers.openid_connect"
+      PAPERLESS_SOCIALACCOUNT_PROVIDERS_FILE: /usr/src/paperless/data/oidc/providers.json
+      # Social login must never create new accounts; existing accounts link via
+      # Profile -> Connect new social account.
+      PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS: "false"
       PAPERLESS_DISABLE_REGULAR_LOGIN: "false"
     networks:
       default: {}
