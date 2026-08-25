@@ -2,7 +2,7 @@ manifestVersion: 1
 id: svj-paperless
 category: files
 name: Paperless-ngx (SVJ)
-version: "3.0.5-svj.1"
+version: "3.0.5-svj.2"
 tagline: Privately routed Paperless-ngx for the SVJ home trust domain
 description: >-
   A repository-owned Paperless-ngx deployment pinned to the version used by
@@ -10,9 +10,9 @@ description: >-
   for staged migration and later native OIDC publication through the dedicated
   Edge host.
 releaseNotes: >-
-  Initial private-only migration package. The Home receiver uses an internal
-  certificate, regular Paperless login remains enabled, and no public DNS or
-  OIDC client is configured by this release.
+  Allow direct private access through Umbrel's Tailnet MagicDNS hostname. The
+  Home receiver continues to use an internal certificate, regular Paperless
+  login remains enabled, and no public DNS or OIDC client is configured.
 developer: Paperless-ngx Community
 website: https://docs.paperless-ngx.com/
 dependencies: []
