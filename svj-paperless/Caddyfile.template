@@ -1,0 +1,30 @@
+{
+	admin off
+	auto_https disable_redirects
+	servers :443 {
+		protocols h1 h2
+		strict_sni_host on
+		listener_wrappers {
+			proxy_protocol {
+				timeout 5s
+				fallback_policy REQUIRE
+			}
+			tls
+		}
+	}
+}
+
+:8080 {
+	reverse_proxy 10.22.0.3:8000 {
+		header_up X-Forwarded-Proto http
+	}
+}
+
+docs.svj.email {
+	tls internal
+
+	@admin path /admin /admin/*
+	respond @admin 403
+
+	reverse_proxy 10.22.0.3:8000
+}

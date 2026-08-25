@@ -1,0 +1,25 @@
+manifestVersion: 1
+id: svj-paperless
+category: files
+name: Paperless-ngx (SVJ)
+version: "3.0.5-svj.1"
+tagline: Privately routed Paperless-ngx for the SVJ home trust domain
+description: >-
+  A repository-owned Paperless-ngx deployment pinned to the version used by
+  the existing Umbrel installation. It includes a private Home TLS receiver
+  for staged migration and later native OIDC publication through the dedicated
+  Edge host.
+releaseNotes: >-
+  Initial private-only migration package. The Home receiver uses an internal
+  certificate, regular Paperless login remains enabled, and no public DNS or
+  OIDC client is configured by this release.
+developer: Paperless-ngx Community
+website: https://docs.paperless-ngx.com/
+dependencies: []
+repo: https://github.com/paperless-ngx/paperless-ngx
+support: https://github.com/paperless-ngx/paperless-ngx/discussions
+port: 2350
+path: ""
+icon: https://raw.githubusercontent.com/getumbrel/umbrel-apps/master/paperless/icon.svg
+backupIgnore:
+  - data/redisdata/*

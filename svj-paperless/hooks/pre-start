@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Retained so an update overwrites the historical Paperless 3.0.1 migration hook.
+printf '%s\n' 'svj-paperless: upstream 3.0.2+ migration fix active'

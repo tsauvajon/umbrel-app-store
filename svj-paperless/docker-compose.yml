@@ -1,0 +1,92 @@
+services:
+  app_proxy:
+    environment:
+      APP_HOST: svj-paperless_home_ingress_1
+      APP_PORT: 8080
+      PROXY_AUTH_ADD: "false"
+
+  broker:
+    image: docker.io/library/redis:7@sha256:d6ecc832969a4827645a083da38345327b3447772fe907e7d4311c79b4e3a06e
+    restart: on-failure
+    volumes:
+      - ${APP_DATA_DIR}/data/redisdata:/data
+
+  db:
+    image: docker.io/library/postgres:16@sha256:46aa2ee5d664b275f05d1a963b30fff60fb422b4b594d509765c42db46d48881
+    restart: on-failure
+    volumes:
+      - ${APP_DATA_DIR}/data/pgdata:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: paperless
+      POSTGRES_USER: paperless
+      POSTGRES_PASSWORD: paperless
+
+  webserver:
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.0.5@sha256:65a4cabf0169ea7fbd90ab7bb28ba3f8b5909613635acda1a03ad606f34b456b
+    restart: on-failure
+    depends_on:
+      - db
+      - broker
+      - gotenberg
+      - tika
+    volumes:
+      - ${APP_DATA_DIR}/data/data:/usr/src/paperless/data
+      - ${APP_DATA_DIR}/data/media:/usr/src/paperless/media
+      - ${UMBREL_ROOT}/home/svj-paperless/export:/usr/src/paperless/export
+      - ${UMBREL_ROOT}/home/svj-paperless/consume:/usr/src/paperless/consume
+    environment:
+      PAPERLESS_REDIS: redis://svj-paperless_broker_1:6379
+      PAPERLESS_DBHOST: svj-paperless_db_1
+      PAPERLESS_TIKA_ENABLED: "1"
+      PAPERLESS_TIKA_GOTENBERG_ENDPOINT: http://svj-paperless_gotenberg_1:3000
+      PAPERLESS_TIKA_ENDPOINT: http://svj-paperless_tika_1:9998
+      PAPERLESS_ADMIN_USER: admin
+      PAPERLESS_ADMIN_PASSWORD: $APP_SVJ_PAPERLESS_LEGACY_ADMIN_PASSWORD
+      PAPERLESS_SECRET_KEY: $APP_SVJ_PAPERLESS_LEGACY_SECRET_KEY
+      PAPERLESS_URL: https://docs.svj.email
+      PAPERLESS_ALLOWED_HOSTS: docs.svj.email,${DEVICE_DOMAIN_NAME},100.117.209.4,192.168.1.12
+      PAPERLESS_CSRF_TRUSTED_ORIGINS: https://docs.svj.email,http://${DEVICE_DOMAIN_NAME}:2350,http://100.117.209.4:2350,http://192.168.1.12:2350
+      PAPERLESS_TRUSTED_PROXIES: 10.22.0.2
+      PAPERLESS_ALLAUTH_TRUSTED_PROXY_COUNT: "1"
+      PAPERLESS_PROXY_SSL_HEADER: '["HTTP_X_FORWARDED_PROTO","https"]'
+      PAPERLESS_ACCOUNT_DEFAULT_HTTP_PROTOCOL: https
+      PAPERLESS_DISABLE_REGULAR_LOGIN: "false"
+    networks:
+      default: {}
+      ingress_backend:
+        ipv4_address: 10.22.0.3
+
+  gotenberg:
+    image: docker.io/gotenberg/gotenberg:7.10@sha256:d03b8a04c6e6c5e568b38f57352266dee4674849b71818774025f8f48d869a9a
+    restart: on-failure
+    command:
+      - gotenberg
+      - --chromium-disable-javascript=true
+      - --chromium-allow-list=file:///tmp/.*
+
+  tika:
+    image: apache/tika:3.2.3.0@sha256:c0154cb95587cde64be74f35ada1a2bd7892219f3f0ac3c9dc6cab34046b3573
+    restart: on-failure
+
+  home_ingress:
+    image: docker.io/library/caddy:2.11.4-alpine@sha256:5f5c8640aae01df9654968d946d8f1a56c497f1dd5c5cda4cf95ab7c14d58648
+    restart: on-failure
+    depends_on:
+      - webserver
+    ports:
+      - 100.117.209.4:18444:443/tcp
+    volumes:
+      - ${APP_DATA_DIR}/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${APP_DATA_DIR}/data/caddy:/data
+      - ${APP_DATA_DIR}/data/caddy-config:/config
+    networks:
+      default: {}
+      ingress_backend:
+        ipv4_address: 10.22.0.2
+
+networks:
+  ingress_backend:
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.22.0.0/29
