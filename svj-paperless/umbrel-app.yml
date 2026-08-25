@@ -18,6 +18,7 @@ releaseNotes: >-
 developer: Paperless-ngx Community
 website: https://docs.paperless-ngx.com/
 dependencies: []
+gallery: []
 repo: https://github.com/paperless-ngx/paperless-ngx
 support: https://github.com/paperless-ngx/paperless-ngx/discussions
 port: 2350
