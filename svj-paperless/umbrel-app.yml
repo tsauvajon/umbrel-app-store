@@ -2,7 +2,7 @@ manifestVersion: 1
 id: svj-paperless
 category: files
 name: Paperless-ngx (SVJ)
-version: "3.0.5-svj.5"
+version: "3.0.5-svj.6"
 tagline: Privately routed Paperless-ngx for the SVJ home trust domain
 description: >-
   A repository-owned Paperless-ngx deployment pinned to the version used by
@@ -10,10 +10,11 @@ description: >-
   for staged migration and native OIDC single sign-on through Authentik over
   the dedicated Edge host.
 releaseNotes: >-
-  Public TLS cutover preparation: Home Caddy now obtains a public certificate
-  for docs.svj.email instead of its internal CA, while Authentik keeps both
-  strict OIDC callbacks (public and transitional private port 28444). All
-  PROXY-header, admin-block, CSRF, and image-digest protections are unchanged.
+  Retire the transitional private OIDC callback and listener origin after
+  public access was proven: Authentik now carries exactly one strict public
+  callback, and CSRF trusts only https://docs.svj.email. Public TLS, regular
+  login fallback, and all PROXY-header, admin-block, and image-digest
+  protections are unchanged.
 developer: Paperless-ngx Community
 website: https://docs.paperless-ngx.com/
 dependencies: []
