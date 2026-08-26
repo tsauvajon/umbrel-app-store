@@ -21,8 +21,6 @@
 }
 
 docs.svj.email {
-	tls internal
-
 	@admin path /admin /admin/*
 	respond @admin 403
 
